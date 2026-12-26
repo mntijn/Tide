@@ -660,6 +660,13 @@ def run_h1_experiment():
             data = json.load(f)
 
         patterns = data.get('patterns', [])
+
+        # The configured ranges are in the reporting currency (to one decimal,
+        # because converting back and forth can differ by a cent)
+        for pattern in patterns:
+            for tx in pattern['transactions']:
+                tx['amount'] = round(tx['amount_reporting_currency'], 1)
+
         print(f"Generated {len(patterns)} patterns for validation\n")
 
         # Validate each pattern type

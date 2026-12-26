@@ -21,6 +21,7 @@ from .patterns.background.manager import BackgroundPatternManager
 from .patterns.manager import PatternManager
 from .patterns.base import StructuralComponent, EntitySelection
 from .utils.accounts import process_individual, process_business
+from .utils.currency_conversion import convert_currency
 from .utils.random_instance import random_instance
 from .utils.faker_instance import reset_faker_seed
 from .utils.threading import run_patterns_in_parallel
@@ -297,6 +298,7 @@ class GraphGenerator:
         amounts = []
         countries = set()
         timestamps = []
+        reporting_currency = self.params.get("reporting_currency", "USD")
         for src, dest, attrs in edges:
             entities.add(src)
             entities.add(dest)
@@ -305,16 +307,22 @@ class GraphGenerator:
             attrs_dict = attrs.__dict__ if hasattr(
                 attrs, '__dict__') else attrs
 
+            # Totals only make sense in one currency
+            currency = attrs_dict.get('currency', 'EUR')
+            reporting_amount = round(convert_currency(
+                float(attrs_dict.get('amount', 0)), currency, reporting_currency), 2)
+
             transactions.append({
                 'src': src,
                 'dest': dest,
                 'amount': attrs_dict.get('amount', 0),
+                'amount_reporting_currency': reporting_amount,
                 'timestamp': attrs_dict.get('timestamp'),
                 'transaction_type': str(attrs_dict.get('transaction_type', '')),
-                'currency': attrs_dict.get('currency', 'EUR')
+                'currency': currency
             })
 
-            amounts.append(float(attrs_dict.get('amount', 0)))
+            amounts.append(reporting_amount)
             if attrs_dict.get('timestamp'):
                 timestamps.append(attrs_dict['timestamp'])
 
@@ -416,8 +424,10 @@ class GraphGenerator:
                 'business_entity': business_entity,
                 'num_deposits': len(deposits),
                 'num_transfers': len(transfers),
-                'deposit_amount': sum(tx['amount'] for tx in deposits),
-                'transfer_amount': sum(tx['amount'] for tx in transfers)
+                'deposit_amount': sum(
+                    tx['amount_reporting_currency'] for tx in deposits),
+                'transfer_amount': sum(
+                    tx['amount_reporting_currency'] for tx in transfers)
             })
 
         elif pattern_name == 'UTurnTransactions':

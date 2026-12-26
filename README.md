@@ -52,6 +52,8 @@ The generator produces three CSV files:
 | `generated_transactions.csv` | Transaction edges only (recommended for GNN training) |
 | `generated_patterns.json` | Metadata for each injected fraud pattern |
 
+Amounts in the configuration are in `reporting_currency`. Each transaction holds the equivalent in the currency of the account (column `currency`), converted with the fixed rates in `tide/utils/currency_conversion.py`.
+
 Use `tools/csv_to_pytorch.py` to convert CSVs to a PyTorch Geometric `.pt` file. See `docs/PYTORCH_GRAPH_FORMAT.md` for the tensor format specification.
 
 ## Implemented Patterns
