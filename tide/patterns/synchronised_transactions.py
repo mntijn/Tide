@@ -176,6 +176,7 @@ class SynchronisedTransactionsTemporal(TemporalComponent):
                 hours=random_instance.randint(9, 15))  # Business hours
 
         deposit_transactions = []
+        deposit_amounts = []  # in the reporting currency
         total_deposited = 0
 
         # Get cash account
@@ -190,16 +191,11 @@ class SynchronisedTransactionsTemporal(TemporalComponent):
             deposit_time = sync_base_time + \
                 datetime.timedelta(minutes=offset_minutes)
 
-            # Get account currency for structuring
-            account_currency = self.graph.nodes[account_id].get(
-                "currency", "EUR")
-
             # Generate structured amount
             amounts = self.generate_structured_amounts(
                 count=1,
                 base_amount=random_instance.uniform(
-                    deposit_amount_range[0], deposit_amount_range[1]),
-                target_currency=account_currency
+                    deposit_amount_range[0], deposit_amount_range[1])
             )
             deposit_amount = amounts[0]
 
@@ -214,6 +210,7 @@ class SynchronisedTransactionsTemporal(TemporalComponent):
 
             deposit_transactions.append(
                 (cash_account_id, account_id, tx_attrs))
+            deposit_amounts.append(deposit_amount)
             total_deposited += deposit_amount
 
         # Create deposit sequence
@@ -242,7 +239,7 @@ class SynchronisedTransactionsTemporal(TemporalComponent):
                 datetime.timedelta(minutes=random_instance.randint(0, 30))
 
             # Transfer most of what was deposited
-            transfer_amount = deposit_transactions[i][2].amount * \
+            transfer_amount = deposit_amounts[i] * \
                 random_instance.uniform(0.85, 0.95)
 
             tx_attrs = PatternInjector(self.graph_generator, self.params)._create_transaction_edge(

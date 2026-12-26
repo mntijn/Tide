@@ -163,16 +163,15 @@ class StructuringAmountGenerator:
                                                 variation_pct, base_amount * variation_pct)
             structured_amount = max(100.0, base_amount + variation)
 
-            # Ensure amount stays below threshold when converted to reporting currency
-            if target_currency != reporting_currency:
-                amount_in_reporting = self.converter.convert(
-                    structured_amount, target_currency, reporting_currency
-                )
-                # Scale down if it exceeds threshold
-                if amount_in_reporting >= reporting_threshold:
-                    scale_factor = (reporting_threshold *
-                                    0.95) / amount_in_reporting
-                    structured_amount = structured_amount * scale_factor
+            # Ensure amount stays below threshold in the reporting currency
+            amount_in_reporting = self.converter.convert(
+                structured_amount, target_currency, reporting_currency
+            )
+            # Scale down if it exceeds threshold
+            if amount_in_reporting >= reporting_threshold:
+                scale_factor = (reporting_threshold *
+                                0.95) / amount_in_reporting
+                structured_amount = structured_amount * scale_factor
 
             amounts.append(round(structured_amount, 2))
 
@@ -226,6 +225,20 @@ def generate_structured_amounts(
         target_currency=target_currency,
         base_amount=base_amount
     )
+
+
+def amounts_in_usd(transactions):
+    """
+    Amounts of a transactions DataFrame in USD, so that they can be compared.
+
+    Args:
+        transactions: pandas DataFrame with the columns amount and currency
+
+    Returns:
+        pandas Series with the amounts in USD
+    """
+    return transactions["amount"] / transactions["currency"].map(
+        CurrencyConverter.USD_EXCHANGE_RATES)
 
 
 def get_supported_currencies() -> list:

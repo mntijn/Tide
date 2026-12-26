@@ -7,11 +7,15 @@ optimized for large datasets using vectorized operations and parallel processing
 """
 
 import os
+import sys
 import argparse
 import numpy as np
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any, Tuple
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from tide.utils.currency_conversion import amounts_in_usd
 
 
 def load_data(nodes_path: str, transactions_path: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
@@ -186,8 +190,8 @@ def compute_transaction_type_stats(tx_df: pd.DataFrame) -> Dict[str, Any]:
 
 
 def compute_amount_stats(tx_df: pd.DataFrame) -> Dict[str, float]:
-    """Compute transaction amount statistics (vectorized)."""
-    amounts = tx_df['amount']
+    """Compute transaction amount statistics in USD (vectorized)."""
+    amounts = amounts_in_usd(tx_df)
 
     stats = {
         'amount_mean': amounts.mean(),

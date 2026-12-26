@@ -76,13 +76,21 @@ class PatternInjector:
                                  amount: float,
                                  transaction_type: TransactionType = TransactionType.TRANSFER,
                                  is_fraudulent: bool = True) -> TransactionAttributes:
-        """Helper to create transaction attributes"""
+        """Helper to create transaction attributes.
+
+        `amount` is in the reporting currency, as all amounts in the configuration;
+        the transaction gets the equivalent in the currency of the account.
+        """
         # Prefer currency of the source account; fall back to destination or EUR
         currency = "EUR"
         if self.graph.has_node(src_id):
             currency = self.graph.nodes[src_id].get("currency", currency)
         elif self.graph.has_node(dest_id):
             currency = self.graph.nodes[dest_id].get("currency", currency)
+
+        reporting_currency = self.params.get("reporting_currency", "USD")
+        amount = round(convert_currency(
+            amount, reporting_currency, currency), 2)
 
         # Compute time since previous transaction for this entity
         time_since_previous = None

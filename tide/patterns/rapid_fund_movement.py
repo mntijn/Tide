@@ -220,10 +220,8 @@ class RapidInflowOutflowTemporal(TemporalComponent):
         inflow_timestamps = self.generate_timestamps(
             inflow_start_time, "high_frequency", num_incoming_transfers)
 
-        # Get currency for structuring (sample from receiving accounts)
-        sample_account = random_instance.choice(receiving_accounts)
-        inflow_account_currency = self.graph.nodes[sample_account].get(
-            "currency", "EUR")
+        # Unused draw, kept so that the same seed gives the same sequence as before
+        random_instance.choice(receiving_accounts)
 
         camouflage_probability = tx_params.get("camouflage_probability", 0.30)
 
@@ -242,8 +240,7 @@ class RapidInflowOutflowTemporal(TemporalComponent):
             inflow_amounts = self.generate_structured_amounts(
                 count=num_incoming_transfers,
                 base_amount=round(random_instance.uniform(
-                    inflow_amount_range[0], inflow_amount_range[1]), 2),
-                target_currency=inflow_account_currency
+                    inflow_amount_range[0], inflow_amount_range[1]), 2)
             )
 
         # Cap inflow amounts to respect the configured range (for non-camouflage)
@@ -357,8 +354,7 @@ class RapidInflowOutflowTemporal(TemporalComponent):
                 inflow_amount_range[0] + inflow_amount_range[1]) / 2
             withdrawal_amounts = self.generate_structured_amounts(
                 count=num_withdrawals,
-                base_amount=base_withdrawal_amount,
-                target_currency=inflow_account_currency
+                base_amount=base_withdrawal_amount
             )
 
         # Scale all amounts proportionally to match the target total

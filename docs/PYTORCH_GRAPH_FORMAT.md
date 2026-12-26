@@ -61,7 +61,7 @@ Missing values are filled with 0.0.
 
 Each transaction edge includes:
 
-- `amount` (float): Transaction amount
+- `amount` (float): Transaction amount, in the currency of the transaction
 - `is_fraudulent` (bool → float): Whether the transaction is fraudulent
 - `timestamp` (datetime → float): Unix timestamp
 - `time_since_previous` (timedelta → float): Seconds since previous transaction

@@ -316,8 +316,7 @@ class FrequentOrPeriodicTransfersTemporal(TemporalComponent):
             raw_amounts = self.generate_structured_amounts(
                 count=actual_num_transactions,
                 base_amount=round(random_instance.uniform(
-                    amount_range[0], amount_range[1]), 2),
-                target_currency="EUR"
+                    amount_range[0], amount_range[1]), 2)
             )
             raw_amounts = [min(max(amount, amount_range[0]), amount_range[1])
                            for amount in raw_amounts]

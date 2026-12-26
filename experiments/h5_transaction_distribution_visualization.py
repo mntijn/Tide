@@ -15,6 +15,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from tide.utils.currency_conversion import amounts_in_usd
+
 
 # ---------------------------------------------------------------------------
 # Style: ACM single-column + Tufte principles
@@ -108,6 +111,8 @@ def visualize_transaction_distributions(transactions_csv_path, output_dir):
     if df.empty:
         print("WARNING: empty file, skipping.")
         return
+
+    df["amount"] = amounts_in_usd(df)
 
     os.makedirs(output_dir, exist_ok=True)
     setup_style()
