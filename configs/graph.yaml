@@ -17,6 +17,10 @@ target_fraud_ratio: 0.0005
 # Example: "NL" for Netherlands-based institutions only.
 institution_filter_country: null
 
+# Keep every transaction between the same two accounts (salaries, periodic payments, ...).
+# false: only the last one per pair of accounts, as in the datasets on Zenodo (v1, v2).
+parallel_transactions: true
+
 transaction_rates:
   # This rate is used as the *maximum* rate; actual count is capped by target_fraud_ratio.
   per_account_per_day: 2

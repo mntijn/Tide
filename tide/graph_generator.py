@@ -43,7 +43,10 @@ class GraphGenerator:
         self.params = params
         self.random_seed: int | None = seed
 
-        self.graph = nx.DiGraph()
+        # A MultiDiGraph keeps every transaction between the same two accounts;
+        # in a DiGraph a later one replaces the earlier one
+        self.graph = (nx.MultiDiGraph() if params.get("parallel_transactions", True)
+                      else nx.DiGraph())
         self.node_counter = 0
         self.all_nodes: dict[NodeType, list[str]] = {nt: [] for nt in NodeType}
 

@@ -32,6 +32,8 @@ Tide uses two configuration files in `configs/`:
 | `graph.yaml` | Graph scale, time span, transaction rates, background pattern weights, risk scoring, fraud selection |
 | `patterns.yaml` | Pattern-specific parameters (amounts, timing, layering depth, camouflage probability) |
 
+With `parallel_transactions: true` (default) two accounts can have several transactions with each other, so salaries and periodic payments recur. With `false` only the last transaction per pair of accounts is kept, as in the reference datasets published on Zenodo (v1 and v2).
+
 Additional graph configs are provided for different experimental settings:
 
 - `graph_LI.yaml` — Lower illicit ratio
