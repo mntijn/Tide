@@ -228,14 +228,29 @@ def convert_enums_to_strings(graph: nx.DiGraph) -> nx.DiGraph:
     return converted_graph
 
 
+def edges_with_id(graph: nx.DiGraph):
+    """
+    Yield (edge id, source, destination, attributes) for each edge.
+
+    The id identifies one edge for remove_edges_from, also when there are
+    several edges between the same two nodes.
+    """
+    if graph.is_multigraph():
+        for u, v, key, attrs in graph.edges(keys=True, data=True):
+            yield (u, v, key), u, v, attrs
+    else:
+        for u, v, attrs in graph.edges(data=True):
+            yield (u, v), u, v, attrs
+
+
 def filter_transactions_only(graph: nx.DiGraph) -> nx.DiGraph:
     """Return a copy of the graph containing only TRANSACTION edges."""
     filtered = graph.copy()
     edges_to_remove = []
-    for u, v, attrs in filtered.edges(data=True):
+    for edge_id, u, v, attrs in edges_with_id(filtered):
         et = attrs.get('edge_type')
         if not (et == EdgeType.TRANSACTION or str(et) == 'transaction'):
-            edges_to_remove.append((u, v))
+            edges_to_remove.append(edge_id)
     filtered.remove_edges_from(edges_to_remove)
     return filtered
 
@@ -266,9 +281,9 @@ def filter_by_institution_country(graph: nx.DiGraph, filter_country: str) -> nx.
 
     filtered = graph.copy()
     edges_to_remove = []
-    for u, v, attrs in filtered.edges(data=True):
+    for edge_id, u, v, attrs in edges_with_id(filtered):
         if u not in filtered_accounts and v not in filtered_accounts:
-            edges_to_remove.append((u, v))
+            edges_to_remove.append(edge_id)
 
     filtered.remove_edges_from(edges_to_remove)
 
